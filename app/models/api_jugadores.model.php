@@ -74,5 +74,14 @@ class playerModel {
 
         $query->execute([$equipo,$nombre,$pais,$pieBueno,$posicion,$nacimiento,$altura,$goles,$id]);
     }
+
+
+
+    public function getequipo($id) {
+        $query = $this->db->prepare('SELECT * FROM equipos WHERE id = ?');
+        $query->execute([$id]);
+        $equipo = $query->fetch(PDO::FETCH_OBJ);
+        return $equipo;
+    }
 }
 

@@ -21,6 +21,7 @@ class Api_jugadores_controller {
 
         if(isset($req->query->orderBy)){
             $orderBy=$req->query->orderBy;
+            
             }
         $jugadores = $this->model->getPlayersOrdenados($sinGoles,$orderBy,$dir);
 
@@ -86,28 +87,35 @@ class Api_jugadores_controller {
         $id = $req->params->id;
 
         $jugador = $this->model->getJugador($id);
-
         if (!$jugador) {
             return $res->json("El jugador id=$id no existe", 404);
         }
 
+          
      
-         if (empty($req->body->equipo) || empty($req->body->nombre) || empty($req->body->pais)
-            || empty($req->body->pieBueno) || empty($req->body->posicion)
-            || empty($req->body->nacimiento)  || empty($req->body->altura)  || empty($req->body->goles)) {
+         if (empty($req->body->id_equipos) || empty($req->body->nombre) || empty($req->body->pais)
+            || empty($req->body->pierna_buena) || empty($req->body->posicion)
+            || empty($req->body->fecha_nacimiento)  || empty($req->body->altura)  || empty($req->body->goles)) {
 
             return $res->json('Faltan datos para hacer update', 400);
         }
+           
+            $id_equipo=$req->body->id_equipos;
 
-       
-            $equipo = $req->body->equipo;
+            $team = $this->model->getEquipo($id_equipo);
+
+                    if (!$team) {
+                        return $res->json("El equipo id=$id_equipo no existe", 404);
+                    }
+
+            $equipo= $id_equipo;
             $nombre= $req->body->nombre;
             $pais=$req->body->pais;
-            $pieBueno=$req->body->pieBueno;
+            $pieBueno=$req->body->pierna_buena;
             $posicion=$req->body->posicion;
-           $nacimiento =$req->body->nacimiento;
-           $altura =$req->body->altura;
-              $goles =$req->body->goles;
+            $nacimiento =$req->body->fecha_nacimiento;
+            $altura =$req->body->altura;
+            $goles =$req->body->goles;
       
 
         $this->model->updateJugador( $id,$equipo,$nombre,$pais,$pieBueno,$posicion,$nacimiento,$altura,$goles );

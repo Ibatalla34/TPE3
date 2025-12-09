@@ -19,7 +19,7 @@ $router->addRoute('jugadores/:id',     'GET',      'Api_jugadores_controller',  
                                         //   |
                                         //   |
                                         //   v
-// $router->addMiddleware(new GuardMiddleware());
+ //$router->addMiddleware(new GuardMiddleware());
 
 $router->addRoute('jugadores/:id',     'DELETE',   'Api_jugadores_controller',    'deletePlayer');
 $router->addRoute('jugadores',         'POST',     'Api_jugadores_controller',    'insertPlayer');
