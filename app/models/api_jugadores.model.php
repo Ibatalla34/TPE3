@@ -11,21 +11,40 @@ class playerModel {
         );
     }
 
-    public function getPlayersOrdenados() {
-        $query = $this->db->prepare('SELECT * FROM jugadores ORDER BY altura DESC');
+    public function getPlayersOrdenados($sinGoles = false, $orderBy = false, $dir = null) {
+
+        $sql = 'SELECT * FROM jugadores';
+        $params = [];
+        
+        if ($sinGoles) {
+            $sql .= ' WHERE goles = 0';
+        }
+        
+        if ($orderBy) {
+
+            $categoria = ['nombre', 'pais', 'altura', 'goles'];
+            if (!in_array($orderBy,$categoria)) {
+                $orderBy = 'nombre';
+            }       
+            
+            $sql .= ' ORDER BY ' . $orderBy;
+            
+            if ($dir === 'DESC') {
+                $sql .= ' DESC';
+            } else {
+                $sql .= ' ASC';
+            }
+        }
+
+        $query = $this->db->prepare($sql);
         $query->execute();
-        return $query->fetchAll(PDO::FETCH_OBJ);
+        $jugadores = $query->fetchAll(PDO::FETCH_OBJ);
+    
+        return $jugadores;
+
+        
     }
 
-    public function getPlayersByEquipoOrdenados($id_equipos) {
-        $query = $this->db->prepare('
-            SELECT * FROM jugadores 
-            WHERE id_equipos = ?
-            ORDER BY altura DESC
-        ');
-        $query->execute([$id_equipos]);
-        return $query->fetchAll(PDO::FETCH_OBJ);
-    }
 
     public function getJugador($id) {
         $query = $this->db->prepare('SELECT * FROM jugadores WHERE id = ?');
@@ -33,13 +52,13 @@ class playerModel {
         return $query->fetch(PDO::FETCH_OBJ);
     }
 
-    public function insertJugador($equipo,$nombre,$pais,$pieBueno,$posicion,$nacimiento,$altura) {
+    public function insertJugador($equipo,$nombre,$pais,$pieBueno,$posicion,$nacimiento,$altura,$goles) {
         $query = $this->db->prepare('
-            INSERT INTO jugadores (`id_equipos`, `nombre`, `pais`, `pierna_buena`, `posicion`, `fecha_nacimiento`, `altura`)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO jugadores (`id_equipos`, `nombre`, `pais`, `pierna_buena`, `posicion`, `fecha_nacimiento`, `altura`, `goles`)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ');
 
-        $query->execute([$equipo,$nombre,$pais,$pieBueno,$posicion,$nacimiento,$altura]);
+        $query->execute([$equipo,$nombre,$pais,$pieBueno,$posicion,$nacimiento,$altura,$goles]);
 
         return $this->db->lastInsertId();
     }
@@ -49,14 +68,11 @@ class playerModel {
         $query->execute([$id]);
     }
 
-    public function updateJugador($id_jugador, $nombre, $pais, $posicion, $puntaje, $fecha_nacimiento, $id_equipo) {
+    public function updateJugador($id,$equipo,$nombre,$pais,$pieBueno,$posicion,$nacimiento,$altura,$goles) {
         $query = $this->db->prepare('
-            UPDATE jugadores
-            SET nombre = ?, pais = ?, posicion = ?, puntaje = ?, fecha_nacimiento = ?, id_equipo = ?
-            WHERE id_jugador = ?
-        ');
+            UPDATE jugadores  SET id_equipos = ?, nombre = ?, pais = ?, pierna_buena = ?, posicion = ?, fecha_nacimiento = ? , altura = ?, goles = ? WHERE id=? ');
 
-        $query->execute([$nombre, $pais, $posicion, $puntaje, $fecha_nacimiento, $id_equipo, $id_jugador]);
+        $query->execute([$equipo,$nombre,$pais,$pieBueno,$posicion,$nacimiento,$altura,$goles,$id]);
     }
 }
 

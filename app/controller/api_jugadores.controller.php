@@ -9,24 +9,32 @@ class Api_jugadores_controller {
         $this->model = new playerModel();
     }
 
-    public function getPlayers($req, $res) {
-        if (isset($req->query->equipo)) {
-            $id_equipo = $req->query->equipo;
-            $jugadores = $this->model->getPlayersByEquipoOrdenados($id_equipo);
-        } else {
-            $jugadores = $this->model->getPlayersOrdenados();
-        }
+    public function getPlayers($req, $res) {    
+        $sinGoles = (isset($req->query->nogoal) && $req->query->nogoal === 'true');
+        $dir =null;
 
-        return $res->json($jugadores);
-    }
+        if (isset($req->query->dir)) {
+            $dir = $req->query->dir;
+            }
+
+         $orderBy = false;
+
+        if(isset($req->query->orderBy)){
+            $orderBy=$req->query->orderBy;
+            }
+        $jugadores = $this->model->getPlayersOrdenados($sinGoles,$orderBy,$dir);
+
+        return $res->json($jugadores,200);
+
+}
 
     public function getPlayer($req, $res) {
-        $id = $req->params->id;
+        $id_jugador = $req->params->id;
 
-        $jugador = $this->model->getJugador($id);
+        $jugador = $this->model->getJugador($id_jugador);
 
         if (!$jugador) {
-            return $res->json("El jugador id=$id no existe", 404);
+            return $res->json("El jugador id=$id_jugador no existe", 404);
         }
 
         return $res->json($jugador);
@@ -35,7 +43,7 @@ class Api_jugadores_controller {
     public function insertPlayer($req, $res) {
         if (empty($req->body->equipo) || empty($req->body->nombre) || empty($req->body->pais)
             || empty($req->body->pieBueno) || empty($req->body->posicion)
-            || empty($req->body->nacimiento)  || empty($req->body->altura)) {
+            || empty($req->body->nacimiento)  || empty($req->body->altura) || empty($req->body->goles)) {
 
             return $res->json('Faltan datos', 400);
         }
@@ -47,7 +55,8 @@ class Api_jugadores_controller {
             $req->body->pieBueno,
             $req->body->posicion,
             $req->body->nacimiento,
-            $req->body->altura
+            $req->body->altura,
+             $req->body->goles
         );
 
         if (!$newJugadorId) {
@@ -82,10 +91,10 @@ class Api_jugadores_controller {
             return $res->json("El jugador id=$id no existe", 404);
         }
 
-        // Validación estilo PUT (todos los datos obligatorios)
+     
          if (empty($req->body->equipo) || empty($req->body->nombre) || empty($req->body->pais)
             || empty($req->body->pieBueno) || empty($req->body->posicion)
-            || empty($req->body->nacimiento)  || empty($req->body->altura)) {
+            || empty($req->body->nacimiento)  || empty($req->body->altura)  || empty($req->body->goles)) {
 
             return $res->json('Faltan datos para hacer update', 400);
         }
@@ -98,9 +107,10 @@ class Api_jugadores_controller {
             $posicion=$req->body->posicion;
            $nacimiento =$req->body->nacimiento;
            $altura =$req->body->altura;
+              $goles =$req->body->goles;
       
 
-        $this->model->updateJugador( $id,$equipo,$nombre,$pais,$pieBueno,$posicion,$nacimiento,$altura );
+        $this->model->updateJugador( $id,$equipo,$nombre,$pais,$pieBueno,$posicion,$nacimiento,$altura,$goles );
 
         $updatedJugador = $this->model->getJugador($id);
 
